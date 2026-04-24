@@ -41,6 +41,10 @@ export const BaseInputField = forwardRef<HTMLInputElement, BaseInputFieldProps>(
     },
     ref,
   ) => {
+    const messageId = id ? `${id}-message` : undefined
+    const isInvalid = hasError || Boolean(errorMessage)
+    const describedBy = [props['aria-describedby'], messageId].filter(Boolean).join(' ') || undefined
+
     return (
       <BaseFormField
         id={id}
@@ -48,6 +52,7 @@ export const BaseInputField = forwardRef<HTMLInputElement, BaseInputFieldProps>(
         required={required}
         errorMessage={errorMessage}
         description={description}
+        messageId={messageId}
         className={containerClassName}
         labelClassName={labelClassName}
         requiredMarkClassName={requiredMarkClassName}
@@ -57,7 +62,9 @@ export const BaseInputField = forwardRef<HTMLInputElement, BaseInputFieldProps>(
         <Input
           ref={ref}
           id={id}
-          className={cn(inputClassName, hasError && errorInputClassName, className)}
+          aria-invalid={props['aria-invalid'] ?? isInvalid}
+          aria-describedby={describedBy}
+          className={cn(inputClassName, isInvalid && errorInputClassName, className)}
           {...props}
         />
       </BaseFormField>
