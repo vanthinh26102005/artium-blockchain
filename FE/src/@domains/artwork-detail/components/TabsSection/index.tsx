@@ -48,7 +48,7 @@ export const TabsSection = ({ artwork }: TabsSectionProps) => {
                     <AboutArtwork description={artwork.description} />
                 )}
                 {activeTab === 'about-creator' && (
-                    <AboutCreator creator={artwork.creator} />
+                    <AboutCreator creator={artwork.creator} sellerId={artwork.sellerId} />
                 )}
             </div>
         </section>

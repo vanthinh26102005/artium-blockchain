@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { ArtworkStatus } from '@app/common';
 import { UploadMicroserviceController } from './upload.microservice.controller';
 
+jest.mock('uuid', () => ({ v4: () => 'mock-uuid' }));
+
 describe('UploadMicroserviceController', () => {
   const gcsStorage = {
     uploadFile: jest.fn(),

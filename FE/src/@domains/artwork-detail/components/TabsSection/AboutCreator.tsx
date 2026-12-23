@@ -4,18 +4,23 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { BadgeCheck, Users, Tag, MessageSquare } from 'lucide-react'
 import { Button } from '@shared/components/ui/button'
+import { useFollowUser } from '@shared/hooks/useFollowUser'
+import { useAuthStore } from '@domains/auth/stores/useAuthStore'
 import { ArtworkDetailCreator } from '../../types'
 
 type AboutCreatorProps = {
     creator: ArtworkDetailCreator
+    sellerId?: string
 }
 
-export const AboutCreator = ({ creator }: AboutCreatorProps) => {
+export const AboutCreator = ({ creator, sellerId }: AboutCreatorProps) => {
     const profileHref = creator.slug ? `/profile/${creator.slug}` : '#'
 
-    const handleFollow = () => {
-        // TODO: Implement follow functionality
-    }
+    const authUserId = useAuthStore((state) => state.user?.id)
+    const { isFollowing, isLoading, isChecking, error, toggleFollow } = useFollowUser({
+        targetUserId: sellerId ?? '',
+    })
+    const canFollow = Boolean(sellerId) && sellerId !== authUserId
 
     return (
         <div className="flex items-start gap-4">
@@ -46,15 +51,24 @@ export const AboutCreator = ({ creator }: AboutCreatorProps) => {
                             <BadgeCheck className="h-5 w-5 text-amber-500" />
                         )}
                     </Link>
-                    <Button
-                        variant="default"
-                        size="sm"
-                        className="ml-2 rounded-full border border-black bg-[#060f2a] px-5 py-1.5 text-white transition hover:bg-[#050b1f] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#060f2a]"
-                        onClick={handleFollow}
-                    >
-                        Follow
-                    </Button>
+                    {canFollow && (
+                        <Button
+                            variant="default"
+                            size="sm"
+                            className="ml-2 rounded-full border border-black bg-[#060f2a] px-5 py-1.5 text-white transition hover:bg-[#050b1f] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#060f2a]"
+                            onClick={toggleFollow}
+                            disabled={isLoading || isChecking}
+                            aria-pressed={isFollowing}
+                        >
+                            {isFollowing ? 'Following' : 'Follow'}
+                        </Button>
+                    )}
                 </div>
+                {error && (
+                    <p role="alert" className="mt-1 text-sm text-rose-600">
+                        {error}
+                    </p>
+                )}
 
                 {/* Stats */}
                 <div className="mt-2 flex items-center gap-4 text-slate-500" style={{ fontFamily: 'Inter', fontSize: '14px', lineHeight: '20px', fontWeight: 500, letterSpacing: '0%' }}>

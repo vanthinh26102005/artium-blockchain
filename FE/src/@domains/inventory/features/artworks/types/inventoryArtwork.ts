@@ -15,6 +15,7 @@ export type InventoryArtwork = {
   id: string
   title: string
   creatorName: string
+  description?: string
   status: InventoryArtworkStatus
   displayStatus?: 'Draft' | 'Hidden'
   isPublished?: boolean
