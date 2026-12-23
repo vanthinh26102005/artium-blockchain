@@ -1,5 +1,8 @@
 # ARTIUM - Hệ sinh thái cho nghệ thuật tích hợp Blockchain
 
+> **In English:** Artium is an art marketplace with inventory management, chat and offers, card checkout, and live auctions settled through an Ethereum escrow contract on Sepolia. It is a five-person university project: Next.js 16 and React 19 frontend, NestJS microservices (PostgreSQL, Redis, RabbitMQ), and a Solidity contract tested with Hardhat.
+> [Website](https://dgpthinh.io.vn/) · [Video demo (Vietnamese)](https://www.youtube.com/watch?v=hthnPuZ52V8) · [Contract on Etherscan](https://sepolia.etherscan.io/address/0x59D1Cff823e14d8E874CF35619a021dC43f5eff0)
+
 ARTIUM là đồ án của Nhóm 10 cho môn IE213 - Kỹ thuật phát triển hệ thống Web. Dự án mô phỏng một hệ sinh thái nghệ thuật số kết hợp marketplace, quản lý tác phẩm, hồ sơ nghệ sĩ/người bán, checkout, đấu giá, thanh toán truyền thống và ký quỹ blockchain trên Ethereum Sepolia.
 
 ## Thông Tin Nộp Bài
