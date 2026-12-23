@@ -30,7 +30,6 @@ import { useHostingEventsStore } from "@domains/events/state/useHostingEventsSto
 import { useEventsStore } from "@domains/events/state/useEventsStore";
 import { useEventDetailStore } from "@domains/events/state/useEventDetailStore";
 import { type HostingEvent } from "@domains/events/mock/mockHostingEvents";
-import { mockHomeEvents } from "@domains/home/mock/mockHomeEvents";
 import { type EventStatus, type Event } from "@domains/events/components/cards/EventCard";
 import { ToastPortal } from "@domains/events/components/ui/ToastPortal";
 import eventsApis from "@shared/apis/eventsApis";
@@ -112,7 +111,6 @@ export const EventDetailPage = () => {
     return (
       hostingEvents.find((item) => item.id === id) ||
       discoverEvents.find((item) => item.id === id) ||
-      mockHomeEvents.find((item) => item.id === id) ||
       fetchedEvent ||
       null
     );
@@ -298,7 +296,7 @@ export const EventDetailPage = () => {
                   <Link href="/events">Events</Link>
                 </BreadcrumbLink>
               </BreadcrumbItem>
-            ) : event.id.startsWith("home-ev-") ? (
+            ) : isHomePageContext ? (
               <BreadcrumbItem>
                 <BreadcrumbLink
                   asChild

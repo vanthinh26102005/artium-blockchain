@@ -27,7 +27,7 @@ export const ArtworkDetailPage = ({
 
             {/* Similar Artworks - full width */}
             <div className="w-full px-6 py-8 lg:px-[4%]">
-                <SimilarArtworksSection />
+                <SimilarArtworksSection artworkId={artwork.id} />
             </div>
         </>
     )

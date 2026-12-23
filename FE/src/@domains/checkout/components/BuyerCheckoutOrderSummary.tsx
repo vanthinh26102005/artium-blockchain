@@ -1,13 +1,7 @@
-// react
-import { useState } from 'react'
 import Link from 'next/link'
 
 // icons
-import { Shield, Truck, Award, ChevronDown, Info } from 'lucide-react'
-
-// shared
-import { Input } from '@shared/components/ui/input'
-import { Button } from '@shared/components/ui/button'
+import { Shield, Truck, Award, Info } from 'lucide-react'
 
 // types
 import type { ArtworkForCheckout, CheckoutPricing } from '../types/buyerCheckoutTypes'
@@ -15,20 +9,12 @@ import type { ArtworkForCheckout, CheckoutPricing } from '../types/buyerCheckout
 type BuyerCheckoutOrderSummaryProps = {
     artwork: ArtworkForCheckout
     pricing: CheckoutPricing
-    promoCode: string
-    onPromoCodeChange: (code: string) => void
-    onApplyPromo: () => void
 }
 
 export const BuyerCheckoutOrderSummary = ({
     artwork,
     pricing,
-    promoCode,
-    onPromoCodeChange,
-    onApplyPromo,
 }: BuyerCheckoutOrderSummaryProps) => {
-    const [showPromoInput, setShowPromoInput] = useState(false)
-
     const formatPrice = (amount: number) => {
         return new Intl.NumberFormat('en-US', {
             style: 'currency',
@@ -68,34 +54,6 @@ export const BuyerCheckoutOrderSummary = ({
                             {artwork.artistName}
                         </Link>
                     </div>
-                </div>
-
-                {/* Promo Code */}
-                <div className="border-t border-[#E5E5E5] pt-4 mb-6">
-                    {!showPromoInput ? (
-                        <button
-                            onClick={() => setShowPromoInput(true)}
-                            className="text-[14px] font-medium text-[#0066FF] hover:underline"
-                        >
-                            Have a promo code?
-                        </button>
-                    ) : (
-                        <div className="flex gap-2">
-                            <Input
-                                value={promoCode}
-                                onChange={(e) => onPromoCodeChange(e.target.value)}
-                                placeholder="Enter code"
-                                className="h-[44px] flex-1 rounded-xl border border-[#E5E5E5] bg-white text-[14px] font-medium text-[#191414] placeholder:text-[#989898] focus:border-[#0066FF] focus:ring-0"
-                            />
-                            <Button
-                                onClick={onApplyPromo}
-                                variant="outline"
-                                className="h-[44px] rounded-xl border-[#E5E5E5] px-4 font-bold text-[#191414] hover:bg-[#F5F5F5]"
-                            >
-                                Apply
-                            </Button>
-                        </div>
-                    )}
                 </div>
 
                 {/* Pricing Breakdown */}

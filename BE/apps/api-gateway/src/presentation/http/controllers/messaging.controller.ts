@@ -8,6 +8,7 @@ import {
   Post,
   Put,
   Query,
+  Request,
   UploadedFile,
   UseGuards,
   UseInterceptors,
@@ -25,12 +26,13 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { MICROSERVICES } from '../../../config';
-import { JwtAuthGuard, CurrentUser } from '@app/auth';
+import { JwtAuthGuard } from '@app/auth';
 import {
   CreateConversationDto,
   SendMessageDto,
   UpdateMessageDto,
   MarkMessageReadDto,
+  UserPayload,
 } from '@app/common';
 import { sendRpc } from '../utils';
 
@@ -46,16 +48,15 @@ export class MessagingController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Get conversations for user' })
-  @ApiParam({ name: 'userId', type: 'string', description: 'User ID' })
   @ApiResponse({
     status: 200,
     description: 'Conversations retrieved successfully',
   })
-  async getConversationsForUser(@Param('userId') userId: string) {
+  async getConversationsForUser(@Request() req: { user: UserPayload }) {
     return sendRpc(
       this.messagingClient,
       { cmd: 'get_conversations_for_user' },
-      { userId },
+      { userId: req.user.id },
     );
   }
 
@@ -64,7 +65,6 @@ export class MessagingController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Get conversation by ID' })
   @ApiParam({ name: 'id', type: 'string', description: 'Conversation ID' })
-  @ApiQuery({ name: 'userId', type: 'string', description: 'User ID' })
   @ApiResponse({
     status: 200,
     description: 'Conversation retrieved successfully',
@@ -72,12 +72,12 @@ export class MessagingController {
   @ApiResponse({ status: 404, description: 'Conversation not found' })
   async getConversationById(
     @Param('id') id: string,
-    @Query('userId') userId: string,
+    @Request() req: { user: UserPayload },
   ) {
     return sendRpc(
       this.messagingClient,
       { cmd: 'get_conversation_by_id' },
-      { conversationId: id, userId },
+      { conversationId: id, userId: req.user.id },
     );
   }
 
@@ -91,8 +91,18 @@ export class MessagingController {
     description: 'Conversation created successfully',
   })
   @ApiResponse({ status: 400, description: 'Invalid input data' })
-  async createConversation(@Body() data: CreateConversationDto) {
-    return sendRpc(this.messagingClient, { cmd: 'create_conversation' }, data);
+  async createConversation(
+    @Request() req: { user: UserPayload },
+    @Body() data: CreateConversationDto,
+  ) {
+    return sendRpc(
+      this.messagingClient,
+      { cmd: 'create_conversation' },
+      {
+        ...data,
+        participantIds: [req.user.id, ...data.participantIds],
+      },
+    );
   }
 
   @Get('conversations/:conversationId/messages')
@@ -104,7 +114,6 @@ export class MessagingController {
     type: 'string',
     description: 'Conversation ID',
   })
-  @ApiQuery({ name: 'userId', type: 'string', description: 'User ID' })
   @ApiQuery({
     name: 'limit',
     required: false,
@@ -121,7 +130,7 @@ export class MessagingController {
   @ApiResponse({ status: 404, description: 'Conversation not found' })
   async getMessagesInConversation(
     @Param('conversationId') conversationId: string,
-    @Query('userId') userId: string,
+    @Request() req: { user: UserPayload },
     @Query('limit') limit: string = '50',
     @Query('offset') offset: string = '0',
   ) {
@@ -130,7 +139,7 @@ export class MessagingController {
       { cmd: 'get_messages_in_conversation' },
       {
         conversationId,
-        userId,
+        userId: req.user.id,
         limit: parseInt(limit, 10),
         offset: parseInt(offset, 10),
       },
@@ -144,8 +153,15 @@ export class MessagingController {
   @ApiBody({ type: SendMessageDto })
   @ApiResponse({ status: 201, description: 'Message sent successfully' })
   @ApiResponse({ status: 400, description: 'Invalid input data' })
-  async sendMessage(@Body() data: SendMessageDto) {
-    return sendRpc(this.messagingClient, { cmd: 'send_message' }, data);
+  async sendMessage(
+    @Request() req: { user: UserPayload },
+    @Body() data: SendMessageDto,
+  ) {
+    return sendRpc(
+      this.messagingClient,
+      { cmd: 'send_message' },
+      { ...data, senderId: req.user.id },
+    );
   }
 
   @Get('messages/:messageId')
@@ -153,7 +169,6 @@ export class MessagingController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Get message by ID' })
   @ApiParam({ name: 'messageId', type: 'string', description: 'Message ID' })
-  @ApiQuery({ name: 'userId', type: 'string', description: 'User ID' })
   @ApiResponse({
     status: 200,
     description: 'Message retrieved successfully',
@@ -161,12 +176,12 @@ export class MessagingController {
   @ApiResponse({ status: 404, description: 'Message not found' })
   async getMessageById(
     @Param('messageId') messageId: string,
-    @Query('userId') userId: string,
+    @Request() req: { user: UserPayload },
   ) {
     return sendRpc(
       this.messagingClient,
       { cmd: 'get_message_by_id' },
-      { messageId, userId },
+      { messageId, userId: req.user.id },
     );
   }
 
@@ -183,12 +198,13 @@ export class MessagingController {
   @ApiResponse({ status: 404, description: 'Message not found' })
   async updateMessage(
     @Param('messageId') messageId: string,
+    @Request() req: { user: UserPayload },
     @Body() data: UpdateMessageDto,
   ) {
     return sendRpc(
       this.messagingClient,
       { cmd: 'update_message' },
-      { messageId, ...data },
+      { messageId, ...data, userId: req.user.id },
     );
   }
 
@@ -197,17 +213,16 @@ export class MessagingController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Delete message' })
   @ApiParam({ name: 'messageId', type: 'string', description: 'Message ID' })
-  @ApiQuery({ name: 'userId', type: 'string', description: 'User ID' })
   @ApiResponse({ status: 200, description: 'Message deleted successfully' })
   @ApiResponse({ status: 404, description: 'Message not found' })
   async deleteMessage(
     @Param('messageId') messageId: string,
-    @Query('userId') userId: string,
+    @Request() req: { user: UserPayload },
   ) {
     return sendRpc(
       this.messagingClient,
       { cmd: 'delete_message' },
-      { messageId, userId },
+      { messageId, userId: req.user.id },
     );
   }
 
@@ -221,8 +236,15 @@ export class MessagingController {
     description: 'Message marked as read successfully',
   })
   @ApiResponse({ status: 404, description: 'Message not found' })
-  async markMessageAsRead(@Body() data: MarkMessageReadDto) {
-    return sendRpc(this.messagingClient, { cmd: 'mark_message_as_read' }, data);
+  async markMessageAsRead(
+    @Request() req: { user: UserPayload },
+    @Body() data: MarkMessageReadDto,
+  ) {
+    return sendRpc(
+      this.messagingClient,
+      { cmd: 'mark_message_as_read' },
+      { ...data, userId: req.user.id },
+    );
   }
 
   @Post('upload')

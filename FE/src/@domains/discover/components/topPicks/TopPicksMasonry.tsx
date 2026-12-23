@@ -81,20 +81,23 @@ export const TopPicksMasonry = ({ searchQuery = '' }: TopPicksMasonryProps) => {
   return (
     <div className="mt-6">
       {/* masonry */}
-      <Masonry
-        items={displayedItems}
-        columnWidth={160}
-        columnGutter={16}
-        rowGutter={16}
-        overscanBy={2}
-        maxColumnCount={6}
-        scrollFps={12}
-        render={MasonryCard}
-        itemKey={(item) => item.id}
-        className="w-full"
-        ssrWidth={1200}
-        ssrHeight={800}
-      />
+      {displayedItems.length > 0 && (
+        <Masonry
+          key={searchQuery}
+          items={displayedItems}
+          columnWidth={160}
+          columnGutter={16}
+          rowGutter={16}
+          overscanBy={2}
+          maxColumnCount={6}
+          scrollFps={12}
+          render={MasonryCard}
+          itemKey={(item) => item.id}
+          className="w-full"
+          ssrWidth={1200}
+          ssrHeight={800}
+        />
+      )}
 
       {/* skeletons */}
       {isLoading && (

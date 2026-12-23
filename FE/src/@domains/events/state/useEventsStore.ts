@@ -1,3 +1,6 @@
+// react
+import { useEffect } from 'react'
+
 // third-party
 import { create } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
@@ -6,8 +9,6 @@ import { useShallow } from 'zustand/react/shallow'
 import { type Event, type EventStatus } from '@domains/events/components/cards/EventCard'
 import eventsApis from '@shared/apis/eventsApis'
 import { mapApiEventToEvent } from '@domains/events/utils/eventMappers'
-import { mockHomeEvents } from '@domains/home/mock/mockHomeEvents'
-import { generateMockEvents } from '@domains/events/mock/generateMockEvents'
 
 type EventsState = {
   allEvents: Event[]
@@ -18,16 +19,14 @@ type EventsState = {
   updateRsvpStatus: (eventId: string, status: EventStatus) => void
 }
 
-export const useEventsStore = create<EventsState>((set) => ({
-  allEvents: [
-    ...generateMockEvents(),
-    ...mockHomeEvents.map((e) => ({ ...e, rsvpStatus: 'rsvp' as EventStatus })),
-  ],
+export const useEventsStore = create<EventsState>((set, get) => ({
+  allEvents: [],
   isLoading: false,
   hasLoaded: false,
   error: null,
 
   loadDiscoverEvents: async () => {
+    if (get().isLoading) return
     set({ isLoading: true, error: null })
     try {
       const events = await eventsApis.getDiscoverEvents()
@@ -55,9 +54,20 @@ export const useEventsStore = create<EventsState>((set) => ({
 }))
 
 // Selectors for components to use - use useShallow to prevent infinite loops
-export const useYourEvents = () =>
-  useEventsStore(
+export const useDiscoverEvents = () => {
+  const hasLoaded = useEventsStore((state) => state.hasLoaded)
+  const loadDiscoverEvents = useEventsStore((state) => state.loadDiscoverEvents)
+
+  useEffect(() => {
+    if (!hasLoaded) void loadDiscoverEvents()
+  }, [hasLoaded, loadDiscoverEvents])
+
+  return useEventsStore((state) => state.allEvents)
+}
+
+export const useYourEvents = () => {
+  useDiscoverEvents()
+  return useEventsStore(
     useShallow((state) => state.allEvents.filter((event) => event.rsvpStatus === 'going')),
   )
-
-export const useDiscoverEvents = () => useEventsStore(useShallow((state) => state.allEvents))
+}

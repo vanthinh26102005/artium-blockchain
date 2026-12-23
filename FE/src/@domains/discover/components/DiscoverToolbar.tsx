@@ -1,22 +1,20 @@
 // third-party
-import { Camera, Search, SlidersHorizontal } from 'lucide-react'
+import { Search, SlidersHorizontal } from 'lucide-react'
 import { useState, useRef, useEffect } from 'react'
 
 // @domains - discover
 import { type DiscoverTabKey } from '@domains/discover/constants/discoverTabs'
-import {
-  DISCOVER_TOOLBAR_CONFIG,
-  IMAGE_SEARCH_PLACEHOLDER,
-} from '@domains/discover/constants/discoverToolbarConfig'
+import { DISCOVER_TOOLBAR_CONFIG } from '@domains/discover/constants/discoverToolbarConfig'
 import { SearchDropdown } from '@domains/discover/components/search/SearchDropdown'
+import { EMPTY_ARTWORK_FILTERS, type ArtworkFilters } from '@domains/discover/state/useDiscoverState'
 import { useSearchHistory } from '@domains/discover/state/useSearchHistory'
 
 type DiscoverToolbarProps = {
   activeTabKey: DiscoverTabKey
   searchQuery: string
   onSearchChange: (value: string) => void
-  isImageSearch: boolean
-  onToggleImageSearch: () => void
+  filters: ArtworkFilters
+  onFiltersChange: (filters: ArtworkFilters) => void
   openFilters: boolean
   onToggleFilters: () => void
 }
@@ -25,8 +23,8 @@ export const DiscoverToolbar = ({
   activeTabKey,
   searchQuery,
   onSearchChange,
-  isImageSearch,
-  onToggleImageSearch,
+  filters,
+  onFiltersChange,
   openFilters,
   onToggleFilters,
 }: DiscoverToolbarProps) => {
@@ -58,13 +56,10 @@ export const DiscoverToolbar = ({
 
   // -- derived --
   const config = DISCOVER_TOOLBAR_CONFIG[activeTabKey]
-  const isArtworksTab = activeTabKey === 'artworks'
-  const isImageSearchActive = isArtworksTab && isImageSearch
   const shouldShowSearch = !config.hideSearch
-  const shouldShowFilters = Boolean(config.filtersEnabled) && !isImageSearchActive
-  const showCamera = isArtworksTab
-  const placeholder = isImageSearchActive ? IMAGE_SEARCH_PLACEHOLDER : config.placeholder
-  const filterPanelId = `discover-${activeTabKey}-filters-coming-soon`
+  const shouldShowFilters = Boolean(config.filtersEnabled)
+  const placeholder = config.placeholder
+  const filterPanelId = `discover-${activeTabKey}-filters`
 
   // -- handlers --
   const handleSearchFocus = () => {
@@ -115,31 +110,12 @@ export const DiscoverToolbar = ({
                   spellCheck={false}
                   className="h-full flex-1 bg-transparent text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
                 />
-                {showCamera ? (
-                  <button
-                    type="button"
-                    aria-label="Search by image"
-                    aria-pressed={isImageSearch}
-                    onClick={onToggleImageSearch}
-                    className={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition ${isImageSearch
-                        ? 'border-slate-900 bg-slate-900 text-white'
-                        : 'border-black text-slate-500 hover:text-slate-700'
-                      }`}
-                  >
-                    {/* image search */}
-                    <Camera className="h-4 w-4" />
-                  </button>
-                ) : null}
               </label>
             </form>
 
             <SearchDropdown
               isOpen={isSearchFocused}
               searchQuery={searchQuery}
-              suggestions={[
-                { id: '1', text: 'Dreamy artworks', type: 'suggestion' },
-                { id: '2', text: 'dreamy pastel paintings', type: 'suggestion' },
-              ]}
               recentSearches={recentSearches}
               recentlyViewed={recentlyViewed}
               onSuggestionClick={handleSuggestionClick}
@@ -166,28 +142,62 @@ export const DiscoverToolbar = ({
               <div
                 id={filterPanelId}
                 role="dialog"
-                aria-label="Filters availability"
+                aria-label="Artwork filters"
                 className="absolute top-full left-0 z-30 mt-3 w-[calc(100vw-2rem)] max-w-[280px] overflow-hidden rounded-2xl border border-slate-200 bg-white text-sm text-slate-600 shadow-xl shadow-slate-900/10 sm:right-0 sm:left-auto sm:w-[280px]"
               >
                 <div className="h-1 w-full bg-slate-950" />
-                <div className="p-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="text-sm font-semibold text-slate-950">
-                        Filters are coming soon
-                      </p>
-                      <p className="mt-2 leading-5 text-slate-600">
-                        We&apos;re building smarter ways to refine results by category,
-                        price, artist, location, and date.
-                      </p>
-                    </div>
-                    <span className="shrink-0 rounded-full bg-slate-100 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-700">
-                      In progress
-                    </span>
+                <div className="space-y-4 p-4">
+                  <div className="grid grid-cols-2 gap-3">
+                    <label className="text-xs font-medium text-slate-700">
+                      Min price
+                      <input
+                        type="number"
+                        min="0"
+                        value={filters.minPrice}
+                        onChange={(event) =>
+                          onFiltersChange({ ...filters, minPrice: event.target.value })
+                        }
+                        className="mt-1 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm"
+                      />
+                    </label>
+                    <label className="text-xs font-medium text-slate-700">
+                      Max price
+                      <input
+                        type="number"
+                        min="0"
+                        value={filters.maxPrice}
+                        onChange={(event) =>
+                          onFiltersChange({ ...filters, maxPrice: event.target.value })
+                        }
+                        className="mt-1 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm"
+                      />
+                    </label>
                   </div>
-                  <div className="mt-4 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-500">
-                    Search is available now.
-                  </div>
+                  <label className="block text-xs font-medium text-slate-700">
+                    Sort by
+                    <select
+                      value={filters.sort}
+                      onChange={(event) =>
+                        onFiltersChange({
+                          ...filters,
+                          sort: event.target.value as ArtworkFilters['sort'],
+                        })
+                      }
+                      className="mt-1 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
+                    >
+                      <option value="">Newest</option>
+                      <option value="price:asc">Price: low to high</option>
+                      <option value="price:desc">Price: high to low</option>
+                      <option value="likeCount:desc">Most liked</option>
+                    </select>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => onFiltersChange(EMPTY_ARTWORK_FILTERS)}
+                    className="text-sm font-medium text-slate-700 underline"
+                  >
+                    Clear filters
+                  </button>
                 </div>
               </div>
             ) : null}

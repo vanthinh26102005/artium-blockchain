@@ -23,8 +23,6 @@ import { cn } from "@shared/lib/utils";
 import { EventsPagination } from "@domains/events/components/ui/EventsPagination";
 import { useHostingEventsStore, type HostingEvent } from "@domains/events/state/useHostingEventsStore";
 import { useEventsStore } from "@domains/events/state/useEventsStore";
-import { mockHomeEvents } from "@domains/home/mock/mockHomeEvents";
-import { mockHostingEvents } from "@domains/events/mock/mockHostingEvents";
 import { type Event } from "@domains/events/components/cards/EventCard";
 import { useEventDetailStore } from "@domains/events/state/useEventDetailStore";
 import eventsApis from "@shared/apis/eventsApis";
@@ -135,10 +133,8 @@ export const EventGuestsPage = () => {
     const id = Array.isArray(eventId) ? eventId[0] : eventId;
     if (!id) return null;
     const found =
-      mockHostingEvents.find((item) => item.id === id) ||
       hostingEvents.find((item) => item.id === id) ||
       discoverEvents.find((item) => item.id === id) ||
-      mockHomeEvents.find((item) => item.id === id) ||
       fetchedEvent ||
       null;
     return found ? normalizeEvent(found) : null;
@@ -305,7 +301,7 @@ export const EventGuestsPage = () => {
                   <Link href="/events">Events</Link>
                 </BreadcrumbLink>
               </BreadcrumbItem>
-            ) : event.id.startsWith("home-ev-") ? (
+            ) : isHomePageContext ? (
               <BreadcrumbItem>
                 <BreadcrumbLink
                   asChild

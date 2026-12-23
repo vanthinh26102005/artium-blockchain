@@ -3,9 +3,10 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { PostMessageCommand } from '../PostMessage.command';
 import { ConversationParticipant } from '../../../domain/entities/conversation-participant.entity';
+import { Conversation } from '../../../domain/entities/conversation.entity';
 import { Message } from '../../../domain';
 import { OutboxService } from '@app/outbox';
-import { ITransactionService } from '@app/common';
+import { ITransactionService, RpcExceptionHelper } from '@app/common';
 import { ExchangeName, RoutingKey } from '@app/rabbitmq';
 import { Inject, Logger } from '@nestjs/common';
 
@@ -35,6 +36,17 @@ export class PostMessageCommandHandler implements ICommandHandler<PostMessageCom
     // Use transaction to ensure message and outbox are saved atomically
     const savedMessage = await this.transactionService.execute(
       async (manager) => {
+        // Only participants may post
+        const participantRepo = manager.getRepository(ConversationParticipant);
+        const participants = await participantRepo.find({
+          where: { conversationId },
+        });
+        if (!participants.some((p) => p.userId === senderId)) {
+          throw RpcExceptionHelper.forbidden(
+            'User is not a participant in this conversation',
+          );
+        }
+
         // Create and save the message
         const messageRepo = manager.getRepository(Message);
         const message = messageRepo.create({
@@ -45,11 +57,17 @@ export class PostMessageCommandHandler implements ICommandHandler<PostMessageCom
         });
         const saved = await messageRepo.save(message);
 
-        // Get all participants except the sender
-        const participantRepo = manager.getRepository(ConversationParticipant);
-        const participants = await participantRepo.find({
-          where: { conversationId },
+        const conversationRepo = manager.getRepository(Conversation);
+        await conversationRepo.update(conversationId, {
+          lastMessageContent: content || '[Media]',
+          lastMessageSenderId: senderId,
+          lastMessageAt: saved.createdAt,
         });
+        await conversationRepo.increment(
+          { id: conversationId },
+          'messageCount',
+          1,
+        );
 
         const recipientIds = participants
           .map((p) => p.userId)

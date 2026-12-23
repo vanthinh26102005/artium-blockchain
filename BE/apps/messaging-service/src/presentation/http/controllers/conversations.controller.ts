@@ -38,15 +38,6 @@ export class ConversationsController {
     );
   }
 
-  @Post(':conversationId/participants')
-  async addParticipants(
-    @Param('conversationId') conversationId: string,
-    @Body() body: { actorId: string; newUserIds: string[] },
-  ) {
-    // TODO: Implement AddParticipantsCommand
-    throw new Error('Not implemented yet');
-  }
-
   @Get(':conversationId/messages')
   async getMessagesInConversation(
     @Param('conversationId') conversationId: string,

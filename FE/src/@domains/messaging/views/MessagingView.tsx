@@ -32,7 +32,7 @@ export const MessagingView = () => {
   const selectedConversation = conversations.find((c) => c.id === selectedConversationId)
 
   const filteredConversations = conversations.filter((conv) =>
-    conv.name?.toLowerCase().includes(searchQuery.toLowerCase()),
+    (conv.name || 'Conversation').toLowerCase().includes(searchQuery.toLowerCase()),
   )
 
   const handleSendMessage = async (content: string, mediaUrl?: string) => {

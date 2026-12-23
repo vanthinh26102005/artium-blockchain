@@ -1,16 +1,24 @@
 // react
 import { useState } from 'react'
 
+export type ArtworkFilters = {
+  minPrice: string
+  maxPrice: string
+  sort: '' | 'price:asc' | 'price:desc' | 'likeCount:desc'
+}
+
+export const EMPTY_ARTWORK_FILTERS: ArtworkFilters = { minPrice: '', maxPrice: '', sort: '' }
+
 export const useDiscoverState = () => {
   const [searchQuery, setSearchQuery] = useState('')
-  const [isImageSearch, setIsImageSearch] = useState(false)
+  const [filters, setFilters] = useState<ArtworkFilters>(EMPTY_ARTWORK_FILTERS)
   const [openFilters, setOpenFilters] = useState(false)
 
   return {
     searchQuery,
     setSearchQuery,
-    isImageSearch,
-    setIsImageSearch,
+    filters,
+    setFilters,
     openFilters,
     setOpenFilters,
   }

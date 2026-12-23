@@ -66,8 +66,8 @@ export const DiscoverPage = () => {
   const {
     searchQuery,
     setSearchQuery,
-    isImageSearch,
-    setIsImageSearch,
+    filters,
+    setFilters,
     openFilters,
     setOpenFilters,
   } = useDiscoverState()
@@ -77,6 +77,7 @@ export const DiscoverPage = () => {
   const activeTabKey = isValidTabKey(tabParam) ? tabParam : DEFAULT_TAB_KEY
   const activeTab = DISCOVER_TABS.find((tab) => tab.key === activeTabKey) ?? DISCOVER_TABS[0]
   const debouncedSearchQuery = useDebounce(searchQuery, 350)
+  const debouncedFilters = useDebounce(filters, 350)
 
   // -- handlers --
   const handleTabChange = (nextTab: DiscoverTabKey) => {
@@ -131,8 +132,8 @@ export const DiscoverPage = () => {
             activeTabKey={activeTabKey}
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
-            isImageSearch={isImageSearch}
-            onToggleImageSearch={() => setIsImageSearch((prev) => !prev)}
+            filters={filters}
+            onFiltersChange={setFilters}
             openFilters={openFilters}
             onToggleFilters={handleToggleFilterPanel}
           />
@@ -148,11 +149,7 @@ export const DiscoverPage = () => {
         {activeTabKey === 'artworks' ? (
           <>
             {/* artworks */}
-            <ArtworksGrid
-              searchQuery={debouncedSearchQuery}
-              isImageSearch={isImageSearch}
-              onExitImageSearch={() => setIsImageSearch(false)}
-            />
+            <ArtworksGrid searchQuery={debouncedSearchQuery} filters={debouncedFilters} />
           </>
         ) : null}
         {activeTabKey === 'profiles' ? (

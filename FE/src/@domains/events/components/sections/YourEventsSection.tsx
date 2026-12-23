@@ -14,7 +14,7 @@ import { useDebounce } from "@shared/hooks/useDebounce";
 // @domains - events
 import { EventFiltersBar } from "@domains/events/components/filters/EventFiltersBar";
 import { EventCard, type EventStatus, type Event } from "@domains/events/components/cards/EventCard";
-import { useEventsStore } from "@domains/events/state/useEventsStore";
+import { useEventsStore, useYourEvents } from "@domains/events/state/useEventsStore";
 import { InviteEventModal } from "@domains/events/modals/InviteEventModal";
 import { ShareEventModal } from "@domains/events/modals/ShareEventModal";
 import { EventsPagination } from "@domains/events/components/ui/EventsPagination";
@@ -22,7 +22,6 @@ import { ToastPortal } from "@domains/events/components/ui/ToastPortal";
 import { type EventStatusValue } from "@domains/events/constants/eventFilterOptions";
 import { type EventsHostingSortValue } from "@domains/events/constants/hostingSortOptions";
 import { type HostingEvent } from "@domains/events/state/useHostingEventsStore";
-import { mockHomeEvents } from "@domains/home/mock/mockHomeEvents";
 
 const DEFAULT_STATUS_FILTER: EventStatusValue = "upcoming";
 const DEFAULT_DATE_SORT: EventsHostingSortValue = "eventDateNewest";
@@ -47,9 +46,8 @@ export const YourEventsSection = () => {
   const [shareModalEvent, setShareModalEvent] = useState<any | null>(null);
   const [toast, setToast] = useState<{ message: string; variant: "success" | "error" } | null>(null);
 
-  // Use mock data for events (filtered by 'going' status to simulate 'Your Events')
-  const events = useMemo(() => mockHomeEvents.filter((e: any) => e.rsvpStatus === 'going'), []);
-  const isLoading = false; // Mock data is always loaded
+  const events = useYourEvents();
+  const isLoading = useEventsStore((state) => state.isLoading);
   const updateRsvpStatus = useEventsStore((state) => state.updateRsvpStatus);
 
   // Track previous page to detect actual page changes (not initial mount)

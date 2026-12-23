@@ -6,12 +6,9 @@ interface DiscoverToolbarConfig {
   filtersEnabled?: boolean
 }
 
-export const IMAGE_SEARCH_PLACEHOLDER = 'Search by image (mock)'
-
 export const DISCOVER_TOOLBAR_CONFIG: Record<DiscoverTabKey, DiscoverToolbarConfig> = {
   'top-picks': {
     placeholder: 'Try "Dreamy" artworks',
-    filtersEnabled: true,
   },
   artworks: {
     placeholder: 'Search artworks',
@@ -19,19 +16,15 @@ export const DISCOVER_TOOLBAR_CONFIG: Record<DiscoverTabKey, DiscoverToolbarConf
   },
   profiles: {
     placeholder: 'Search profiles',
-    filtersEnabled: true,
   },
   moments: {
     placeholder: 'Search videos',
-    filtersEnabled: true,
   },
   events: {
     placeholder: 'Search by title, location, artist or gallery name',
-    filtersEnabled: true,
   },
   'get-inspired': {
     placeholder: '',
     hideSearch: true,
-    filtersEnabled: false,
   },
 }
