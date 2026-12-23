@@ -38,7 +38,6 @@ export const buyerCheckoutContactStepSchema = z
     contact: buyerContactSchema,
     deliveryMethod: z.enum(['pickup', 'ship_by_seller', 'ship_by_platform']),
     shippingAddress: buyerShippingAddressSchema,
-    promoCode: z.string(),
   })
   .superRefine((values, context) => {
     if (values.deliveryMethod !== 'ship_by_platform') {

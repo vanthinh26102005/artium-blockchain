@@ -6,7 +6,9 @@ import { useRouter } from 'next/router'
 import { BadgeCheck, Pen, FileText, ChevronUp, ChevronDown, Lock, DollarSign, ShieldCheck, ShoppingCart } from 'lucide-react'
 import { Button } from '@shared/components/ui/button'
 import { ArtworkDetail } from '../../types'
+import { MakeOfferModal } from './MakeOfferModal'
 import { SatisfactionGuaranteeModal } from './SatisfactionGuaranteeModal'
+import { useAuthStore } from '@domains/auth/stores/useAuthStore'
 import { ToastPortal } from '@domains/events/components/ui/ToastPortal'
 import {
     getArtworkPurchaseUnavailableMessage,
@@ -22,6 +24,9 @@ export const ArtworkInfo = ({ artwork }: ArtworkInfoProps) => {
     const router = useRouter()
     const [isGuaranteeExpanded, setIsGuaranteeExpanded] = useState(true)
     const [isModalOpen, setIsModalOpen] = useState(false)
+    const [isOfferOpen, setIsOfferOpen] = useState(false)
+    const userId = useAuthStore((state) => state.user?.id)
+    const canMakeOffer = Boolean(artwork.sellerId) && artwork.sellerId !== userId
     const [toast, setToast] = useState<{ message: string; variant: 'success' | 'error' } | null>(null)
     const canPurchase = isArtworkPurchasable(artwork)
     const isAuctionReadOnly = isArtworkInAuctionReadOnlyState(artwork)
@@ -40,11 +45,19 @@ export const ArtworkInfo = ({ artwork }: ArtworkInfoProps) => {
     }
 
     const handleMakeOffer = () => {
-        // TODO: Implement make offer functionality
+        if (!userId) {
+            const returnUrl = encodeURIComponent(router.asPath)
+            router.push(`/login?returnUrl=${returnUrl}`)
+            return
+        }
+        setIsOfferOpen(true)
     }
 
     return (
         <>
+            {isOfferOpen && (
+                <MakeOfferModal artwork={artwork} onClose={() => setIsOfferOpen(false)} />
+            )}
             <div className="flex flex-col space-y-5">
                 {/* Title and Year */}
                 <div>
@@ -98,13 +111,15 @@ export const ArtworkInfo = ({ artwork }: ArtworkInfoProps) => {
                     <div className="flex items-center gap-3">
                         {canPurchase ? (
                             <>
-                                <Button
-                                    variant="outline"
-                                    className="flex-1 border-slate-300 text-slate-700 hover:bg-slate-50"
-                                    onClick={handleMakeOffer}
-                                >
-                                    Make an Offer
-                                </Button>
+                                {canMakeOffer && (
+                                    <Button
+                                        variant="outline"
+                                        className="flex-1 border-slate-300 text-slate-700 hover:bg-slate-50"
+                                        onClick={handleMakeOffer}
+                                    >
+                                        Make an Offer
+                                    </Button>
+                                )}
                                 <Button
                                     className="flex-1 flex items-center justify-center gap-2 rounded-full bg-blue-600 px-5 text-white transition hover:bg-blue-700"
                                     onClick={handlePurchase}

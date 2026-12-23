@@ -13,34 +13,6 @@ type RecentlyViewedItem = {
   viewedAt: number
 }
 
-// Mock data for recently viewed
-const MOCK_RECENTLY_VIEWED: RecentlyViewedItem[] = [
-  {
-    id: '1',
-    imageUrl: 'https://images.unsplash.com/photo-1547891654-e66ed7ebb968?w=400&h=400&fit=crop',
-    title: 'Blue Abstract',
-    viewedAt: Date.now() - 1000 * 60 * 5,
-  },
-  {
-    id: '2',
-    imageUrl: 'https://images.unsplash.com/photo-1561214115-f2f134cc4912?w=400&h=400&fit=crop',
-    title: 'Colorful Grid',
-    viewedAt: Date.now() - 1000 * 60 * 10,
-  },
-  {
-    id: '3',
-    imageUrl: 'https://images.unsplash.com/photo-1582561833197-7d54b3c2e9e5?w=400&h=400&fit=crop',
-    title: 'Red Poster',
-    viewedAt: Date.now() - 1000 * 60 * 15,
-  },
-  {
-    id: '4',
-    imageUrl: 'https://images.unsplash.com/photo-1547826039-bfc35e0f1ea8?w=400&h=400&fit=crop',
-    title: 'Color Blocks',
-    viewedAt: Date.now() - 1000 * 60 * 20,
-  },
-]
-
 export const useSearchHistory = () => {
   const [recentSearches, setRecentSearches] = useState<string[]>([])
   const [recentlyViewed, setRecentlyViewed] = useState<RecentlyViewedItem[]>([])
@@ -53,21 +25,13 @@ export const useSearchHistory = () => {
 
       if (savedSearches) {
         setRecentSearches(JSON.parse(savedSearches))
-      } else {
-        // Add a default recent search for demo
-        setRecentSearches(['statement artworks for a...'])
       }
 
       if (savedViewed) {
         setRecentlyViewed(JSON.parse(savedViewed))
-      } else {
-        // Use mock data if no saved data
-        setRecentlyViewed(MOCK_RECENTLY_VIEWED)
       }
     } catch (error) {
       console.error('Failed to load search history:', error)
-      // Fallback to mock data on error
-      setRecentlyViewed(MOCK_RECENTLY_VIEWED)
     }
   }, [])
 

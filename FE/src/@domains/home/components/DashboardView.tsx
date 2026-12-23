@@ -1,7 +1,6 @@
 import Image from 'next/image'
 import { useRouter } from 'next/router'
 import { useState } from 'react'
-import { useShallow } from 'zustand/react/shallow'
 import {
   ArrowRight,
   CalendarDays,
@@ -20,8 +19,9 @@ import { ToastPortal } from '@domains/events/components/ui/ToastPortal'
 import { InviteEventModal } from '@domains/events/modals/InviteEventModal'
 import { ShareEventModal } from '@domains/events/modals/ShareEventModal'
 import type { HostingEvent } from '@domains/events/state/useHostingEventsStore'
-import { useEventsStore } from '@domains/events/state/useEventsStore'
-import { mockHomeArtworks } from '@domains/home/mock/mockHomeArtworks'
+import { useDiscoverEvents, useEventsStore } from '@domains/events/state/useEventsStore'
+import type { DiscoverArtwork } from '@domains/discover/mock/mockArtworks'
+import { useNewArtworks } from '@domains/home/hooks/useNewArtworks'
 import { Button } from '@shared/components/ui/button'
 import { cn } from '@shared/lib/utils'
 
@@ -50,10 +50,8 @@ const EDITORIALS = EDITORIAL_ITEMS.slice(0, 10).map((item, index) => ({
   avatarUrl: MOCK_AVATARS[index % MOCK_AVATARS.length],
 }))
 
-const NEW_ARTWORKS = mockHomeArtworks.slice(0, 12)
-
 type EditorialItem = (typeof EDITORIALS)[number]
-type ArtworkItem = (typeof NEW_ARTWORKS)[number]
+type ArtworkItem = DiscoverArtwork
 
 type SectionHeaderProps = {
   title: string
@@ -520,9 +518,8 @@ const FeaturedEventCard = ({
 
 export const DashboardView = () => {
   const router = useRouter()
-  const events = useEventsStore(
-    useShallow((state) => state.allEvents.filter((event) => event.id.startsWith('home-ev-'))),
-  )
+  const events = useDiscoverEvents()
+  const newArtworks = useNewArtworks(12)
   const updateRsvpStatus = useEventsStore((state) => state.updateRsvpStatus)
 
   const [inviteModalOpen, setInviteModalOpen] = useState(false)
@@ -532,7 +529,7 @@ export const DashboardView = () => {
   const [toast, setToast] = useState<{ message: string; variant: 'success' | 'error' } | null>(null)
 
   const featuredEditorial = EDITORIALS[0]
-  const featuredArtwork = NEW_ARTWORKS[0]
+  const featuredArtwork = newArtworks[0]
   const featuredEvent = events[0]
 
   const navigateToSection = (section: string) => {
@@ -588,10 +585,10 @@ export const DashboardView = () => {
 
       <div className="mx-auto w-full max-w-7xl space-y-10">
         <HomeHero
-          artworks={NEW_ARTWORKS}
+          artworks={newArtworks}
           editorialCount={EDITORIALS.length}
           eventCount={events.length}
-          artworkCount={NEW_ARTWORKS.length}
+          artworkCount={newArtworks.length}
           onExploreArtworks={() => navigateToSection('new-artworks')}
           onViewEvents={() => navigateToSection('events')}
           onArtworkClick={navigateToArtwork}
@@ -608,23 +605,27 @@ export const DashboardView = () => {
 
           <div>
             <SectionHeader title="Upcoming Private View" eyebrow="Next event" />
-            <FeaturedEventCard
-              event={featuredEvent}
-              onClick={navigateToEvent}
-              onInvite={handleInvite}
-              onShare={handleShare}
-            />
+            {featuredEvent ? (
+              <FeaturedEventCard
+                event={featuredEvent}
+                onClick={navigateToEvent}
+                onInvite={handleInvite}
+                onShare={handleShare}
+              />
+            ) : (
+              <p className="text-sm text-slate-500">No upcoming events.</p>
+            )}
           </div>
         </section>
 
         <section>
           <SectionHeader
-            title="New Artworks From Artists You Follow"
+            title="New Artworks"
             eyebrow="Fresh arrivals"
             onAction={() => navigateToSection('new-artworks')}
           />
           <div className="no-scrollbar flex gap-4 overflow-x-auto pb-4">
-            {NEW_ARTWORKS.map((artwork) => (
+            {newArtworks.map((artwork) => (
               <ArtworkCard
                 key={artwork.id}
                 item={artwork}
@@ -640,13 +641,19 @@ export const DashboardView = () => {
               title="Spotlight Artwork"
               eyebrow="Collector signal"
               actionLabel="Open work"
-              onAction={() => navigateToArtwork(featuredArtwork.id)}
+              onAction={
+                featuredArtwork ? () => navigateToArtwork(featuredArtwork.id) : undefined
+              }
             />
-            <ArtworkCard
-              item={featuredArtwork}
-              featured
-              onClick={() => navigateToArtwork(featuredArtwork.id)}
-            />
+            {featuredArtwork ? (
+              <ArtworkCard
+                item={featuredArtwork}
+                featured
+                onClick={() => navigateToArtwork(featuredArtwork.id)}
+              />
+            ) : (
+              <p className="text-sm text-slate-500">No artworks yet.</p>
+            )}
           </div>
 
           <div className="rounded-[8px] border border-black/10 bg-white/72 p-5 shadow-[0_24px_80px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-md">

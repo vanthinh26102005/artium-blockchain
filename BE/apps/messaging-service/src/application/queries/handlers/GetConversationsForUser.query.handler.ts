@@ -16,7 +16,7 @@ export class GetConversationsForUserQueryHandler implements IQueryHandler<GetCon
     const { userId } = query;
     const participants = await this.participantRepository.find({
       where: { userId },
-      relations: ['conversation'],
+      relations: ['conversation', 'conversation.participants'],
     });
     return participants.map((p) => p.conversation);
   }

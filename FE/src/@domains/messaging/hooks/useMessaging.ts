@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from 'react'
 import messagingApis from '@shared/apis/messagingApis'
+import usersApi from '@shared/apis/usersApi'
 import { messagingWs } from '@shared/services/websocketClient'
 import type { Conversation, Message } from '@/types/messaging'
 import { useAuthStore } from '@domains/auth/stores/useAuthStore'
@@ -21,7 +22,23 @@ export const useMessaging = () => {
       setIsLoadingConversations(true)
       setError(null)
       const data = await messagingApis.getConversationsForUser(user.id)
-      setConversations(data)
+      setConversations(
+        await Promise.all(
+          data.map(async (conversation) => {
+            const otherUserId = conversation.participants?.find(
+              (participant) => participant.userId !== user.id,
+            )?.userId
+            if (conversation.name || conversation.isGroup || !otherUserId) return conversation
+
+            const other = await usersApi.getUserById(otherUserId).catch(() => null)
+            return {
+              ...conversation,
+              name: other?.fullName ?? null,
+              imageUrl: conversation.imageUrl ?? other?.avatarUrl ?? null,
+            }
+          }),
+        ),
+      )
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to load conversations'
       setError(message)

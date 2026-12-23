@@ -2,11 +2,13 @@
 
 import { useState, useEffect } from 'react'
 import { Masonry } from 'masonic'
-import { DiscoverArtwork, mockArtworks } from '@domains/discover/mock/mockArtworks'
+import type { DiscoverArtwork } from '@domains/discover/mock/mockArtworks'
+import { mapArtworkToDiscover } from '@domains/discover/utils/discoverMappers'
+import artworkApis from '@shared/apis/artworkApis'
 import { DiscoveryArtworkCard } from '@domains/discover/components/cards/DiscoveryArtworkCard'
 
 type SimilarArtworksSectionProps = {
-    artworks?: DiscoverArtwork[]
+    artworkId: string
 }
 
 const MasonryCard = ({ data }: { data: DiscoverArtwork }) => {
@@ -16,17 +18,27 @@ const MasonryCard = ({ data }: { data: DiscoverArtwork }) => {
 const INITIAL_DISPLAY_COUNT = 12
 const LOAD_MORE_COUNT = 6
 
-export const SimilarArtworksSection = ({ artworks }: SimilarArtworksSectionProps) => {
+export const SimilarArtworksSection = ({ artworkId }: SimilarArtworksSectionProps) => {
     const [displayCount, setDisplayCount] = useState(INITIAL_DISPLAY_COUNT)
-    const [isMounted, setIsMounted] = useState(false)
+    const [allArtworks, setAllArtworks] = useState<DiscoverArtwork[]>([])
 
-    // Only render Masonry on client side
     useEffect(() => {
-        setIsMounted(true)
-    }, [])
+        let cancelled = false
 
-    // Use provided artworks or fallback to all mockArtworks
-    const allArtworks = artworks || mockArtworks
+        artworkApis
+            .listArtworksPaginated({ status: 'ACTIVE', take: 25, sortBy: 'likeCount', sortOrder: 'desc' }, { auth: false })
+            .then(({ data }) => {
+                if (!cancelled) {
+                    setAllArtworks(data.filter((item) => item.id !== artworkId).map(mapArtworkToDiscover))
+                }
+            })
+            .catch((err) => console.error('Failed to load more artworks:', err))
+
+        return () => {
+            cancelled = true
+        }
+    }, [artworkId])
+
     const displayedArtworks = allArtworks.slice(0, displayCount)
     const hasMore = displayCount < allArtworks.length
 
@@ -40,33 +52,28 @@ export const SimilarArtworksSection = ({ artworks }: SimilarArtworksSectionProps
         <section className="mb-12">
             {/* Title */}
             <h2 className="mb-8 text-center font-medium text-slate-900" style={{ fontFamily: 'Inter', fontSize: '28px', lineHeight: '100%', fontWeight: 500, letterSpacing: '0%' }}>
-                Similar Artworks
+                More artworks you may like
             </h2>
 
-            {/* Masonry Grid - Only render on client */}
-            {isMounted ? (
-                <Masonry
-                    items={displayedArtworks}
-                    columnWidth={160}
-                    columnGutter={16}
-                    rowGutter={16}
-                    overscanBy={2}
-                    maxColumnCount={6}
-                    scrollFps={12}
-                    render={MasonryCard}
-                    itemKey={(item) => item.id}
-                    className="w-full"
-                    ssrWidth={1200}
-                    ssrHeight={800}
-                />
-            ) : (
-                <div className="flex min-h-[400px] items-center justify-center">
-                    <p className="text-slate-500">Loading artworks...</p>
-                </div>
-            )}
+            {/* Masonry Grid */}
+            <Masonry
+                key={artworkId}
+                items={displayedArtworks}
+                columnWidth={160}
+                columnGutter={16}
+                rowGutter={16}
+                overscanBy={2}
+                maxColumnCount={6}
+                scrollFps={12}
+                render={MasonryCard}
+                itemKey={(item) => item.id}
+                className="w-full"
+                ssrWidth={1200}
+                ssrHeight={800}
+            />
 
             {/* Load More Button */}
-            {hasMore && isMounted && (
+            {hasMore && (
                 <div className="mt-8 flex justify-center">
                     <button
                         onClick={handleLoadMore}

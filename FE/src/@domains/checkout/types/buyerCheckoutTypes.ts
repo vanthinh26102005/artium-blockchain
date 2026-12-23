@@ -24,7 +24,6 @@ export type BuyerCheckoutDraft = {
   contact: BuyerContactInfo
   deliveryMethod: DeliveryMethod
   shippingAddress: BuyerShippingAddress
-  promoCode: string
 }
 
 export type ArtworkForCheckout = {
@@ -74,5 +73,4 @@ export const defaultBuyerCheckoutDraft: BuyerCheckoutDraft = {
   contact: defaultBuyerContactInfo,
   deliveryMethod: 'ship_by_platform',
   shippingAddress: defaultShippingAddress,
-  promoCode: '',
 }

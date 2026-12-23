@@ -237,17 +237,6 @@ export const BuyerCheckoutPageView = ({ artworkId }: BuyerCheckoutPageViewProps)
   }, [connectedWalletAddress, paymentForm])
 
   // -- handlers --
-  const handlePromoCodeChange = useCallback(
-    (promoCode: string) => {
-      contactForm.setValue('promoCode', promoCode, { shouldDirty: true })
-    },
-    [contactForm],
-  )
-
-  const handleApplyPromo = useCallback(() => {
-    // TODO: Validate promo code via API
-  }, [])
-
   const handleCancel = useCallback(() => {
     if (step === 2) {
       setStep(1)
@@ -802,9 +791,6 @@ export const BuyerCheckoutPageView = ({ artworkId }: BuyerCheckoutPageViewProps)
         <BuyerCheckoutOrderSummary
           artwork={artwork}
           pricing={pricing}
-          promoCode={draft.promoCode}
-          onPromoCodeChange={handlePromoCodeChange}
-          onApplyPromo={handleApplyPromo}
         />
       }
     >
