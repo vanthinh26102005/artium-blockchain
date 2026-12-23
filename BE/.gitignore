@@ -46,3 +46,6 @@ Thumbs.db
 .env
 .env.local
 gcs-service-account.json
+
+# credentials
+*service-account*.json

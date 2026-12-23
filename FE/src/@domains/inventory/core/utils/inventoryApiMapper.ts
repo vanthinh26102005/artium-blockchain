@@ -72,6 +72,7 @@ export const mapArtworkToInventory = (item: ArtworkApiItem): InventoryArtwork =>
     id: item.id,
     title: item.title,
     creatorName: item.creatorName ?? 'Unknown artist',
+    description: item.description ?? undefined,
     status,
     displayStatus: resolveDisplayStatus(item),
     isPublished: item.isPublished ?? false,

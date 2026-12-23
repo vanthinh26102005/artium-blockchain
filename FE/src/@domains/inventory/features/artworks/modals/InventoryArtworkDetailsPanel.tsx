@@ -273,7 +273,9 @@ export const InventoryArtworkDetailsPanel = ({
                   About the {isArtworkSection ? 'Artwork' : 'Creator'}
                 </p>
                 <p className="mt-3">
-                  {isArtworkSection ? 'jakarta bi loi' : 'Creator details coming soon.'}
+                  {isArtworkSection
+                    ? artwork.description || 'No description yet.'
+                    : artwork.creatorName}
                 </p>
               </div>
             </div>
