@@ -1,6 +1,6 @@
 # ARTIUM - Hệ sinh thái cho nghệ thuật tích hợp Blockchain
 
-> **In English:** Artium is an art marketplace with inventory management, chat and offers, card checkout, and live auctions settled through an Ethereum escrow contract on Sepolia. It is a five-person university project: Next.js 16 and React 19 frontend, NestJS microservices (PostgreSQL, Redis, RabbitMQ), and a Solidity contract tested with Hardhat.
+> **In English:** Artium is an art marketplace with inventory management, chat and offers, card checkout, and live auctions settled through an Ethereum escrow contract on Sepolia. It is a five-person university project led by [Ngô Văn Thịnh](https://github.com/vanthinh26102005) (project manager and team lead): Next.js 16 and React 19 frontend, NestJS microservices (PostgreSQL, Redis, RabbitMQ), and a Solidity contract tested with Hardhat.
 > [Website](https://dgpthinh.io.vn/) · [Video demo (Vietnamese)](https://www.youtube.com/watch?v=hthnPuZ52V8) · [Contract on Etherscan](https://sepolia.etherscan.io/address/0x59D1Cff823e14d8E874CF35619a021dC43f5eff0)
 
 ARTIUM là đồ án của Nhóm 10 cho môn IE213 - Kỹ thuật phát triển hệ thống Web. Dự án mô phỏng một hệ sinh thái nghệ thuật số kết hợp marketplace, quản lý tác phẩm, hồ sơ nghệ sĩ/người bán, checkout, đấu giá, thanh toán truyền thống và ký quỹ blockchain trên Ethereum Sepolia.
@@ -20,11 +20,11 @@ ARTIUM là đồ án của Nhóm 10 cho môn IE213 - Kỹ thuật phát triển 
 
 | STT | MSSV     | Họ và tên         | Vai trò trong nhóm                                                                                                                                                      | Tỷ lệ |
 | --- | -------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| 1   | 23521500 | Ngô Văn Thịnh     | Nhóm trưởng, điều phối dự án, hỗ trợ fullstack và blockchain, rà soát tích hợp frontend/backend/smart contract, tổng hợp báo cáo và demo.                               | 20.6% |
-| 2   | 23521647 | Phan Hữu Trí      | Phụ trách frontend và blockchain integration: giao diện người dùng, MetaMask login, wallet checkout, hiển thị trạng thái giao dịch và hỗ trợ demo frontend.             | 19.6% |
-| 3   | 23521827 | Hồ Vương Tường Vy | Phụ trách frontend, tài liệu và luồng nghiệp vụ: hỗ trợ giao diện, use case, sequence, ERD, báo cáo, slide, minh chứng demo và tối ưu kỹ thuật web.                     | 19.6% |
-| 4   | 23521497 | Dương Phước Thịnh | Phụ trách backend và blockchain: Orders/Payments service, Ethereum transaction confirmation, blockchain event sync, smart contract integration và deploy/demo kỹ thuật. | 20.6% |
-| 5   | 23520314 | Phạm Viết Đức     | Phụ trách backend, blockchain và kiểm thử: hỗ trợ API/database, smart contract test, kiểm thử luồng chính, Docker/Swagger/minh chứng triển khai.                        | 19.6% |
+| 1   | 23521500 | Ngô Văn Thịnh     | **Project Manager / Trưởng nhóm**, fullstack: điều phối dự án và quản lý repository, khởi tạo codebase, hoàn thiện luồng đơn hàng on-chain từ đầu đến cuối, siết chặt thanh toán off-chain, menu responsive, rà soát smart contract, tổng hợp báo cáo và demo. | 20.6% |
+| 2   | 23521647 | Phan Hữu Trí      | Frontend và blockchain integration: giao diện đăng nhập MetaMask, liên kết ví, tìm kiếm và bộ lọc trang Discover, tối ưu frontend, tối ưu smart contract và bổ sung unit test Hardhat. | 19.6% |
+| 3   | 23521827 | Hồ Vương Tường Vy | Frontend và tài liệu: trang Live Auction (bộ lọc, phân trang, đếm ngược), luồng đặt giá thầu, trang chủ và landing page, footer, tài liệu README và báo cáo. | 19.6% |
+| 4   | 23521497 | Dương Phước Thịnh | Backend, blockchain và triển khai: các microservice và API gateway, Orders/Payments, đồng bộ sự kiện blockchain, API đấu giá realtime và khu vực đấu giá cho người bán, tích hợp frontend với API, Helm chart và deploy. | 20.6% |
+| 5   | 23520314 | Phạm Viết Đức     | Smart contract: viết contract `ArtAuctionEscrow` ban đầu, deploy lên mạng local, cập nhật contract theo test plan và hỗ trợ kiểm thử. | 19.6% |
 |     |          |                   | Tổng tỷ lệ đóng góp                                                                                                                                                     | 100%  |
 
 ## Liên Kết Quan Trọng
